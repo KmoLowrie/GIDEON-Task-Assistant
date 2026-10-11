@@ -114,7 +114,7 @@ def show_tasks(task_list=None):
     if task_list is None:
         task_list = tasks
 
-    if len(tasks) == 0:
+    if len(task_list) == 0:
         print("You currently have no tasks available.")
         return
 
