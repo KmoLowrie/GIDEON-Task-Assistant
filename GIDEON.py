@@ -5,14 +5,14 @@
 #GIDEON v0.5 - Recommendation Engine - Giving a recommendation score and explaining WHY it is recommended rather than provieding an unexplained score. Also adding a deleted task history archive.
 
 #Global Data
+from storage import load_tasks, save_tasks
 import json
 import uuid     #Universial Unique Identifier
 from pathlib import Path
 from datetime import datetime, date
 from unicodedata import category
 
-task = []
-TASK_FILE = Path(__file__).resolve().parent / "tasks.json"
+tasks = load_tasks()
 
 print("GIDEON System")
 print("Guided Intelligence for Decision, Execution & Operational Network")
@@ -24,40 +24,6 @@ print()
 print(f"Welcome, {user_name}!")
 print("GIDEON core v0.4 initialized...")
 print()
-
-
-tasks = []
-
-task_file = Path(__file__).resolve().parent / "tasks.json"
-
-#Save tasks to the JSON File:
-def save_tasks():
-    global tasks
-
-    with open(TASK_FILE, "w") as file:
-        json.dump(tasks, file, indent=4)
-
-#Load tasks from the JSON File:
-def load_tasks():
-    global tasks
-
-    try:
-        with open(TASK_FILE, "r") as file:
-            tasks = json.load(file)
-
-            for task in tasks:
-                if "id" not in task:
-                    task["id"] = str(uuid.uuid4())
-
-        save_tasks()
-
-    except FileNotFoundError:
-        tasks = []
-
-    except json.JSONDecodeError:
-        tasks = []
-        print("Warning: Task memory file was empty or corrupted.")
-
 
 # Task Functions
 
@@ -104,7 +70,7 @@ def add_task():
     }
 
     tasks.append(task)
-    save_tasks()
+    save_tasks(tasks)
 
     print(f"Task added: {task_name}")
 
@@ -142,15 +108,13 @@ def show_tasks(task_list=None):
 
     print()
 
-load_tasks()
-
 #Complete Task Function:
 def complete_task():
     if len(tasks) == 0:
         print("You currently have no tasks available.")
         return
 
-    show_tasks()
+    show_tasks(tasks)
 
     try:
         task_number = int(input("Which task number did you complete? "))
@@ -159,7 +123,7 @@ def complete_task():
             completed_task = tasks[task_number - 1]
             completed_task["status"] = "Completed"
 
-            save_tasks()
+            save_tasks(tasks)
 
             print(f"Task completed: {completed_task['name']}")
 
@@ -177,7 +141,7 @@ def delete_task():
 
 #Show task Loop: 
 
-    show_tasks()
+    show_tasks(tasks)
     
     try:
         task_number = int(input("Which task number would you like to delete? "))
@@ -361,7 +325,7 @@ while True:
         add_task()
 
     elif command == "tasks":
-        show_tasks()
+        show_tasks(tasks)
 
     elif command.startswith("tasks "):
         filter_value = command[6:].strip().lower()
