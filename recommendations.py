@@ -61,7 +61,7 @@ def calculate_task_score(task):
     score += PRIORITY_WEIGHTS.get(priority, 0)
 
     due_date = task.get("due_date", "")
-    due_status = get_due_status(due_date).lower()
+    due_status = get_due_status(due_date).strip().lower()
     score += DEADLINE_WEIGHTS.get(due_status, 0)
 
     return score
@@ -90,25 +90,31 @@ def recommend_task(tasks):
 def explain_recommendation(task):
     reasons = []
 
+    status = task.get("status", "active").lower()
+
+    if status == "completed":
+        return reasons
+
     priority = task.get("priority", "unknown").lower()
     due_date = task.get("due_date", "")
-    due_status = get_due_status(due_date)
+    due_status = get_due_status(due_date).strip().lower()
 
-    if priority == "high":
-        reasons.append("It is a High-priority task.")
+    priority_points = PRIORITY_WEIGHTS.get(priority, 0)
+    deadline_points = DEADLINE_WEIGHTS.get(due_status, 0)
 
-    elif priority == "medium":
-        reasons.append("It is a Medium-priority task.")
+    if priority_points > 0:
+        reasons.append(
+            f"{priority.capitalize()} priority: +{priority_points} points."
+        )
 
-    elif priority == "low":
-        reasons.append("It is a Low-priority task.")
+    if deadline_points > 0:
+        reasons.append(
+            f"{due_status.title()}: +{deadline_points} points."
+        )
 
-    if due_status == "Overdue":
-        reasons.append("It is currently overdue.")
+    total_score = priority_points + deadline_points
 
-    elif due_status == "Due Today":
-        reasons.append("It is due today")
+    reasons.append(f"Total recommendation score: {total_score}")
 
     return reasons
-
     

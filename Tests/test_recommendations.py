@@ -1,4 +1,8 @@
-from recommendations import calculate_task_score, recommend_task
+from recommendations import (
+    calculate_task_score,
+    recommend_task,
+    explain_recommendation
+)
 from datetime import date, timedelta
 
 def test_completed_task_not_scored():
@@ -140,3 +144,20 @@ def test_equal_scoring_tasks():
     assert "Organize Files" not in recommended_names
 
     assert highest_score == calculate_task_score(tasks[0])
+
+
+def test_recommendation_explanation():
+    task = {
+        "name": "Important overdue task",
+        "priority": "high",
+        "status": "active",
+        "due_date": "2020-01-01"
+    }
+
+    reasons = explain_recommendation(task)
+
+    assert "High priority: +3 points." in reasons
+    assert "Overdue: +5 points." in reasons
+    assert "Total recommendation score: 8" in reasons
+
+    assert calculate_task_score(task) == 8
