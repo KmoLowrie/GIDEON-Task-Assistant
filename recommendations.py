@@ -1,5 +1,20 @@
 from datetime import datetime, date
 
+PRIORITY_WEIGHTS = {
+    "high": 3,
+    "medium": 2,
+    "low": 1
+}
+
+DEADLINE_WEIGHTS = {
+    "overdue": 5,
+    "due today": 4,
+    "due tomorrow": 3,
+    "due soon": 2,
+    "upcoming": 1,
+    "no deadline": 0
+}
+
 #Due Date Function
 def get_due_status(due_date):
     if due_date == "":
@@ -39,37 +54,15 @@ def calculate_task_score(task):
 
     if status == "completed":
         return None
+
     score = 0
 
-    priority = task.get("priority", "Unknown").lower()
-
-    if priority == "high":
-        score += 3
-
-    elif priority == "medium":
-        score += 2
-
-    elif priority == "low":
-        score += 1
+    priority = task.get("priority", "unknown").lower()
+    score += PRIORITY_WEIGHTS.get(priority, 0)
 
     due_date = task.get("due_date", "")
     due_status = get_due_status(due_date).lower()
-
-    if due_status == "overdue":
-        score += 5
-
-    elif due_status == "due today":
-        score += 4
-
-    elif due_status == "due tomorrow":
-        score += 3
-
-    elif due_status == "due soon":
-        score += 2
-
-    elif due_status == "upcoming":
-        score += 1
-
+    score += DEADLINE_WEIGHTS.get(due_status, 0)
 
     return score
 
