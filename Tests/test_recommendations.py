@@ -161,3 +161,16 @@ def test_recommendation_explanation():
     assert "Total recommendation score: 8" in reasons
 
     assert calculate_task_score(task) == 8
+
+def test_singular_point_explanation():
+    task = {
+        "name": "Low priority task",
+        "priority": "low",
+        "status": "active",
+        "due_date": ""
+    }
+
+    reasons = explain_recommendation(task)
+
+    assert "Low priority: +1 point." in reasons
+    assert "Total recommendation score: 1" in reasons

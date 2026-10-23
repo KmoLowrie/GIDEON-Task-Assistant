@@ -43,6 +43,29 @@ def get_due_status(due_date):
 
     except ValueError:
         return "Invalid Date"
+    
+def get_score_breakdown(task):
+    status = task.get("status", "active").lower()
+
+    if status == "completed":
+        return None
+
+    priority = task.get("priority", "unknown").lower()
+    due_date = task.get("due_date", "")
+    due_status = get_due_status(due_date).strip().lower()
+
+    priority_points = PRIORITY_WEIGHTS.get(priority, 0)
+    deadline_points = DEADLINE_WEIGHTS.get(due_status, 0)
+
+    total_score = priority_points + deadline_points
+
+    return {
+        "priority": priority,
+        "due_status": due_status,
+        "priority_points": priority_points,
+        "deadline_points": deadline_points,
+        "total_score": total_score
+    }
 
 
 
@@ -50,21 +73,12 @@ def get_due_status(due_date):
 
 #Recommendation Function
 def calculate_task_score(task):
-    status = task.get("status", "active").lower()
+    breakdown = get_score_breakdown(task)
 
-    if status == "completed":
+    if breakdown is None:
         return None
 
-    score = 0
-
-    priority = task.get("priority", "unknown").lower()
-    score += PRIORITY_WEIGHTS.get(priority, 0)
-
-    due_date = task.get("due_date", "")
-    due_status = get_due_status(due_date).strip().lower()
-    score += DEADLINE_WEIGHTS.get(due_status, 0)
-
-    return score
+    return breakdown["total_score"]
 
 #Recommendation Task
 def recommend_task(tasks):
@@ -88,33 +102,34 @@ def recommend_task(tasks):
 
 #Recommendation Explination
 def explain_recommendation(task):
+    breakdown = get_score_breakdown(task)
+
+    if breakdown is None:
+        return []
+
     reasons = []
 
-    status = task.get("status", "active").lower()
-
-    if status == "completed":
-        return reasons
-
-    priority = task.get("priority", "unknown").lower()
-    due_date = task.get("due_date", "")
-    due_status = get_due_status(due_date).strip().lower()
-
-    priority_points = PRIORITY_WEIGHTS.get(priority, 0)
-    deadline_points = DEADLINE_WEIGHTS.get(due_status, 0)
+    priority_points = breakdown["priority_points"]
+    deadline_points = breakdown["deadline_points"]
 
     if priority_points > 0:
+        priority = breakdown["priority"].capitalize()
+        unit = "point" if priority_points == 1 else "points"
+
         reasons.append(
-            f"{priority.capitalize()} priority: +{priority_points} points."
+            f"{priority} priority: +{priority_points} {unit}."
         )
 
     if deadline_points > 0:
+        due_status = breakdown["due_status"].title()
+        unit = "point" if deadline_points == 1 else "points"
+
         reasons.append(
-            f"{due_status.title()}: +{deadline_points} points."
+            f"{due_status}: +{deadline_points} {unit}."
         )
 
-    total_score = priority_points + deadline_points
-
-    reasons.append(f"Total recommendation score: {total_score}")
+    reasons.append(
+        f"Total recommendation score: {breakdown['total_score']}"
+    )
 
     return reasons
-    
