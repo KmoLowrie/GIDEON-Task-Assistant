@@ -1,12 +1,31 @@
 import json
 import uuid
 from pathlib import Path
+import os
+import tempfile
 
 TASK_FILE = Path(__file__).resolve().parent / "tasks.json"
 
 
 def save_tasks(tasks):
-    """Save tasks to the JSON file."""
+    temporary_path = None
+
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=TASK_FILE.parent,
+            suffix=".tmp",
+            delete=False
+        ) as file:
+            temporary_path = Path(file.name)
+            json.dump(tasks, file, indent=4)
+
+        os.replace(temporary_path, TASK_FILE)
+
+    finally:
+        if temporary_path is not None:
+            temporary_path.unlink(missing_ok=True)
 
     with open(TASK_FILE, "w", encoding="utf-8") as file:
         json.dump(tasks, file, indent=4)

@@ -1,7 +1,8 @@
 from recommendations import (
     calculate_task_score,
     recommend_task,
-    explain_recommendation
+    explain_recommendation,
+    get_due_status
 )
 from datetime import date, timedelta
 
