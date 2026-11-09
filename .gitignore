@@ -21,3 +21,5 @@ tasks.json
 backups/
 
 tasks_backup.json
+
+tasks_manual_test_backup.json
