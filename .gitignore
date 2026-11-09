@@ -19,3 +19,5 @@ tasks.json
 
 # Local backups
 backups/
+
+tasks_backup.json

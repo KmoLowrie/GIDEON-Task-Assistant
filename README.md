@@ -3,30 +3,173 @@ GIDEON — Intelligent Task Management Assistant
 Version: 0.4 Portfolio Edition
 Language: Python
 Development Status: Active Development
+Project Type: Harvard CS50P Final Project / Software Development Portfolio
 
-Overview
+## Overview
 
-GIDEON (Guided Intelligence for Decision, Execution, and Operational Navigation) is a Python-based personal assistant project designed to help users organize tasks, evaluate priorities, and make informed decisions about what to accomplish next.
+GIDEON stands for Guided Intelligence for Decision, Execution, and Operational Navigation.
 
-The current version uses a rule-based decision-support system to evaluate tasks based on their assigned priority and deadlines.
+GIDEON is a Python-based personal task management assistant designed to help users organize responsibilities, evaluate priorities, and make informed decisions about what to accomplish next.
 
-GIDEON is an independently developed software project and part of a larger vision to create a more advanced personal AI assistant.
+Rather than simply storing a list of tasks, GIDEON uses a rule-based recommendation engine to evaluate tasks according to their assigned priority and deadlines. It identifies the highest-scoring active tasks and provides explanations for its recommendations.
 
-Current Features
+The current portfolio edition focuses on reliable task management, modular software architecture, persistent data storage, and automated testing.
 
-Create, view, complete, and delete tasks.
+This project represents an early foundation for a larger personal AI assistant currently under separate development.
 
-Assign task priorities and categories.
+## Current Features
 
-Set and validate task deadlines.
+Create tasks with names, priorities, categories, and optional deadlines.
 
-Filter tasks by their attributes.
+View existing tasks and their current status.
 
-Save and load task information using JSON.
+Mark tasks as completed.
 
-Calculate recommendation scores based on task priority and deadline status.
+Validate task names, priorities, and deadline formats.
 
-Explain why a task is recommended.
+Save and load tasks using JSON.
+
+Generate task recommendations based on priority and deadline urgency.
+
+Explain recommendation scores.
+
+Exclude completed tasks from recommendations.
+
+Handle invalid task IDs and user input.
+
+Protect existing task data using atomic file-saving operations.
+
+Recover in-memory task changes when saving fails.
+
+Run automated tests using pytest.
+
+## Recommendation Engine
+
+GIDEON's recommendation engine evaluates active tasks using a weighted scoring system.
+
+### Priority Scoring
+
+Priority
+
+Points
+
+High
+
+3
+
+Medium
+
+2
+
+Low
+
+1
+
+Deadline Scoring
+
+### Deadline Status
+
+Points
+
+Overdue
+
+5
+
+Due Today
+
+4
+
+Due Tomorrow
+
+3
+
+Due Soon (within 7 days)
+
+2
+
+Upcoming
+
+1
+
+No Deadline
+
+0
+
+The total recommendation score is calculated using:
+
+Total Score = Priority Points + Deadline Points
+
+For example, a high-priority task that is overdue receives:
+
+3 + 5 = 8 points
+
+GIDEON identifies the active task or tasks with the highest recommendation score.
+
+If multiple tasks share the highest score, GIDEON can recommend them together.
+
+Completed tasks are excluded from recommendation calculations.
+
+The engine also generates explanations describing how each recommendation score was determined.
+
+This system is deterministic and rule-based. It does not currently use machine learning or a large language model.
+
+## Project Architecture
+
+GIDEON uses a modular architecture to separate application behavior, recommendation logic, and persistent storage.
+
+project.py
+
+The main entry point for the CS50P portfolio application.
+
+Responsible for:
+
+Displaying the command-line interface.
+
+Managing user interaction.
+
+Creating and completing tasks.
+
+Requesting recommendations.
+
+Coordinating task persistence.
+
+recommendations.py
+
+Contains the task evaluation and recommendation algorithms.
+
+Responsible for:
+
+Determining deadline status.
+
+Calculating task scores.
+
+Comparing active tasks.
+
+Selecting the highest-scoring tasks.
+
+Explaining recommendations.
+
+storage.py
+
+Handles persistent task storage using JSON.
+
+Responsible for:
+
+Loading saved tasks.
+
+Saving updated task data.
+
+Validating basic stored-data structure.
+
+Writing changes through temporary files before replacing the original database.
+
+test_project.py
+
+Contains automated tests for core project functionality, including task validation, completion, recommendation behavior, persistence, and save-failure recovery.
+
+Tests/test_recommendations.py
+
+Contains automated tests for the recommendation engine and scoring behavior.
 
 Technologies Used
 
@@ -36,48 +179,138 @@ JSON
 
 Python Standard Library
 
+pytest
+
+Git and GitHub
+
 Visual Studio Code
 
 Getting Started
 
 Requirements
 
-Python 3.10 or newer (recommended)
+Python 3.10 or newer
+
+pytest for running the automated test suite
+
+Installation
+
+Clone the repository:
+
+git clone https://github.com/KmoLowrie/GIDEON-Task-Assistant.git
+
+Navigate into the project directory:
+
+cd GIDEON-Task-Assistant
 
 Running GIDEON
 
-Clone or download this repository.
+Start the portfolio application:
 
-Open the project folder in a terminal.
+python project.py
 
-Run:
+The command-line interface provides options to:
 
-python GIDEON.py
+View tasks.
 
-Follow the instructions displayed in the command-line interface.
+Add a task.
+
+Complete a task.
+
+Get recommendations.
+
+Exit the application.
+
+Follow the prompts to interact with GIDEON.
+
+Running Automated Tests
+
+Install pytest if necessary:
+
+python -m pip install pytest
+
+Run the test suite:
+
+python -m pytest -v
+
+At the time of this documentation update, the project has successfully passed 22 automated tests.
+
+The tests cover core functionality, recommendation scoring, task persistence, validation, and simulated file-saving failures.
+
+Data Persistence and Reliability
+
+GIDEON stores task information in a local JSON file.
+
+Each task includes information such as:
+
+Unique task ID
+
+Task name
+
+Priority
+
+Category
+
+Optional deadline
+
+Creation timestamp
+
+Completion status
+
+To reduce the risk of corrupting existing task data during a failed save, GIDEON writes updated information to a temporary file before replacing the original JSON file.
+
+The application also includes recovery logic for task creation and completion when a save operation fails.
+
+These measures improve reliability but do not eliminate every possible storage or hardware failure.
+
+Design Decisions
+
+Several design decisions shaped the development of this project.
+
+Modular architecture: Separating the recommendation engine, storage system, and user interface makes the application easier to maintain, test, and expand.
+
+Explainable recommendations: Rather than providing a recommendation without justification, GIDEON shows how task priority and deadline urgency contribute to its decision.
+
+Persistent storage: JSON provides a lightweight storage format suitable for the current command-line application without requiring an external database.
+
+Reliability and testing: Automated tests and simulated failure scenarios help verify that the application behaves predictably under both normal and error conditions.
+
+Extensibility: The portfolio edition establishes a foundation for future assistant capabilities while keeping the current implementation focused and understandable.
 
 Future Development
 
 Planned improvements include:
 
-Modular application architecture.
-
-Automated unit testing.
-
-Improved task recommendation algorithms.
+More advanced recommendation and scheduling algorithms.
 
 Natural language command processing.
 
-Enhanced user interface.
+Persistent contextual memory.
 
-Additional assistant capabilities.
+Expanded task history and analytics.
+
+Enhanced graphical and conversational interfaces.
+
+Integration with external applications and services.
+
+Additional privacy and security controls.
+
+Exploration of machine learning and AI-assisted decision support.
+
+These features are planned for future development and are not represented as existing functionality in the current portfolio edition.
 
 Project Purpose
 
-GIDEON was created to apply software engineering concepts to a practical problem: helping people manage responsibilities and determine what deserves their attention.
+GIDEON was created to explore how software engineering can solve a practical problem: helping people manage responsibilities and determine which tasks deserve their attention.
 
-The project also serves as a platform for developing skills in Python, algorithms, application architecture, debugging, and software design.
+Developing GIDEON has provided hands-on experience with Python programming, modular application design, algorithms, file handling, exception management, Git version control, automated testing, and debugging.
+
+The project also serves as an evolving software engineering portfolio and a foundation for continued development of a more capable personal assistant.
 
 Disclaimer
 
-This repository represents a portfolio edition of GIDEON. The larger GIDEON system remains under separate development.
+This repository represents the portfolio edition of GIDEON.
+
+The larger GIDEON personal assistant system remains under separate development.
+
+The current recommendation engine is rule-based and should not be confused with an autonomous artificial intelligence system.
