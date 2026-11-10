@@ -14,7 +14,8 @@ from unicodedata import category
 from recommendations import (
     calculate_task_score,
     recommend_task,
-    explain_recommendation
+    explain_recommendation,
+    get_due_status
 )
 
 tasks = load_tasks()
@@ -75,9 +76,14 @@ def add_task():
     }
 
     tasks.append(task)
-    save_tasks(tasks)
+    try:
+        save_tasks(tasks)
+    except OSError as exc:
+        tasks.remove(task)
+        print(f"Error saving tasks: {exc}")
+        return
 
-    print(f"Task added: {task_name}")
+    print(f"\nTask '{task_name}' added successfully.")
 
 #Show Tasks Function:
 def show_tasks(task_list=None):
@@ -141,19 +147,24 @@ def complete_task():
 #Delete Task Function:
 def delete_task():
     if len(tasks) == 0:
-        print("You currently have no tasks.")
+        print("You currently have no tasks available.")
         return
 
-#Show task Loop: 
-
     show_tasks(tasks)
-    
+
     try:
         task_number = int(input("Which task number would you like to delete? "))
 
         if 1 <= task_number <= len(tasks):
-            deleted_task = tasks.pop(task_number - 1)
-            save_tasks()
+            index = task_number - 1
+            deleted_task = tasks.pop(index)
+
+            try:
+                save_tasks(tasks)
+            except OSError as exc:
+                tasks.insert(index, deleted_task)
+                print(f"Error deleting task: {exc}")
+                return
 
             print(f"Task deleted: {deleted_task['name']}")
         else:
